@@ -369,6 +369,7 @@ export function makeRenderer(canvas, stage) {
     resize();
     const distance = run?.distance ?? 0;
     const tick = run?.tick ?? 0;
+    const resetCamera = tick === 0 || cameraX === undefined;
     const lateral = (run?.x ?? 0) / 100;
     const vx = motion ? (run?.vx ?? 0) : 0;
     const boost = run?.boostTicks > 0;
@@ -391,10 +392,10 @@ export function makeRenderer(canvas, stage) {
     const [roadX, roadY] = point(distance);
     const [nearX, nearY] = point(distance + 300);
     const [nextX, nextY] = point(distance + 3700);
-    const [backX] = point(distance - 770);
+    const [backX] = point(distance - 930);
     const turn = -Math.atan2(nearX - roadX, 3.0);
     player.position.set(roadX + lateral, roadY + 0.085, 0);
-    heading = mix(heading, turn - vx * (run?.drifting ? 0.025 : 0.012), 0.17);
+    heading = resetCamera ? turn : mix(heading, turn - vx * (run?.drifting ? 0.025 : 0.012), 0.17);
     player.rotation.set(Math.atan2(nearY - roadY, 3), heading, -vx * 0.0035);
     for (const light of player.userData.brakeLights) {
       light.material = run?.event === 'hit' || run?.event === 'scrape' ? player.userData.brake : player.userData.dim;
@@ -417,10 +418,10 @@ export function makeRenderer(canvas, stage) {
     const shake = motion && (run?.event === 'hit' || run?.event === 'scrape') ? ((tick % 2) * 2 - 1) * 0.14 : 0;
     const wantedX = backX + lateral * 0.70;
     const wantedY = roadY + 4.15;
-    cameraX = cameraX === undefined ? wantedX : mix(cameraX, wantedX, 0.14);
-    cameraY = cameraY === undefined ? wantedY : mix(cameraY, wantedY, 0.15);
-    camera.position.set(cameraX + shake, cameraY, 8.55 + (boost && motion ? 0.44 : 0));
-    camera.lookAt(mix(roadX, nextX, 0.78) + lateral * 0.42, mix(roadY, nextY, 0.77) + 1.65, -35);
+    cameraX = resetCamera ? wantedX : mix(cameraX, wantedX, 0.14);
+    cameraY = resetCamera ? wantedY : mix(cameraY, wantedY, 0.15);
+    camera.position.set(cameraX + shake, cameraY, 9.4 + (boost && motion ? 0.44 : 0));
+    camera.lookAt(mix(roadX, nextX, 0.57) + lateral * 0.42, mix(roadY, nextY, 0.72) + 1.05, -30);
     renderer.render(scene, camera);
   }
 

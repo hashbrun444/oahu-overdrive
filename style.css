@@ -66,6 +66,7 @@ button.track:hover { background: #2b3033; }
 .primary { border: 1px solid var(--lime); color: var(--lime-dark); background: var(--lime); display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 10px 16px; min-height: 48px; text-transform: uppercase; font-weight: 800; letter-spacing: .07em; }
 .primary:hover { background: #ebff9a; }
 .start { width: 100%; font: 800 24px/1 var(--display); letter-spacing: .07em; }
+.start > span:first-child { white-space: nowrap; }
 .start > span:last-child { font: 600 24px/1 "Space Grotesk Variable", sans-serif; }
 .daily-card { margin-bottom: 18px; }
 .field-label { display: flex; justify-content: space-between; }
@@ -176,7 +177,8 @@ dialog::backdrop { background: #0c111bd1; }
   .track-name { font-size: 10px; }
   .track-detail { display: none; }
   .track-thumb { height: 21px; }
-  .start { min-height: 36px; padding: 5px 8px; font-size: 19px; }
+  .start { min-height: 36px; gap: 5px; padding: 5px 8px; font-size: clamp(15px, 4.4vw, 19px); }
+  .start > span:last-child { font-size: 19px; }
   .stage { height: clamp(342px, 74vw, 510px); }
   .stage-top { top: 8px; left: 8px; right: 8px; }
   .course-label { font-size: 8px; padding: 5px; }

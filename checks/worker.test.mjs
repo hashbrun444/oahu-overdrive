@@ -64,7 +64,8 @@ test('ranked API validates and persists replays, shares ties, and counts one res
   actions.fill(CONTROLS.brake);
   actions.fill(CONTROLS.gas, 0, 500);
   assert.equal((await request('score', { ...score, token: followup.token, inputs: toBase64(actions) })).data.best, expected);
-  assert.deepEqual((await request('leaderboard')).data.entries, [
+  const { entries } = (await request('leaderboard')).data;
+  assert.deepEqual(entries.toSorted((a, b) => a.name.localeCompare(b.name)), [
     { rank: 1, name: 'Driver 1', distance: expected }, { rank: 1, name: 'Driver 2', distance: expected },
   ]);
   t.mock.timers.setTime(start + 310000);

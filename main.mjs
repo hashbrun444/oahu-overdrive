@@ -10,6 +10,7 @@ import {
 import { makeRenderer } from './render.mjs';
 
 const $ = id => document.getElementById(id);
+const metres = new Intl.NumberFormat('en-US');
 const stage = $('stage');
 const app = { mode: 'endless', map: 'kalani', phase: 'lobby', run: null, attempt: null, submission: null, retrying: false, epoch: 0 };
 const keys = new Set();
@@ -306,8 +307,7 @@ async function begin() {
 }
 
 function formatDistance(cm) {
-  const metres = Math.floor(cm / 100);
-  return new Intl.NumberFormat('en-US').format(metres) + ' m';
+  return metres.format(Math.floor(cm / 100)) + ' m';
 }
 
 function updateHud() {
@@ -353,7 +353,8 @@ async function postScore() {
     const result = await api('score', submission, 8500);
     if (count !== app.epoch) return;
     app.submission = null;
-    $('result-detail').textContent = 'Rank #' + result.rank + ' today · ' + formatDistance(result.best) + ' ranked best';
+    const boardDay = result.day === hawaiiDay() ? 'today' : 'on ' + result.day;
+    $('result-detail').textContent = 'Rank #' + result.rank + ' ' + boardDay + ' · ' + formatDistance(result.best) + ' ranked best';
   } catch (error) {
     if (count !== app.epoch) return;
     $('result-detail').textContent = 'Score submission: ' + error.message + '. Your personal best is saved on this device.';
@@ -473,7 +474,7 @@ async function openLeaderboard() {
     const map = maps[result.spec.map];
     content.replaceChildren(line(map.name + ' · ' + result.spec.day + ' HST'));
     if (!result.entries.length) {
-      content.append(line('No ranked runs yet. Set the first time to beat.'));
+      content.append(line('No ranked runs yet. Set the first score to beat.'));
       return;
     }
     const table = document.createElement('table');
