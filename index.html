@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#13161a">
+    <meta name="description" content="A low-poly 3D arcade racer inspired by East Honolulu. Drive endless roads or race the daily seed.">
+    <title>Oʻahu Overdrive • Arcade Racing</title>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <button class="wordmark" id="home" aria-label="Oʻahu Overdrive race menu">
+          <span class="checkers" aria-hidden="true"></span>
+          <span>OʻAHU <b>OVERDRIVE</b></span>
+        </button>
+        <nav aria-label="Game">
+          <button type="button" class="nav-button active" id="nav-race">Race</button>
+          <button type="button" class="nav-button" id="nav-board">Leaderboard <span aria-hidden="true">↗</span></button>
+        </nav>
+        <button type="button" class="sound" id="sound" aria-pressed="false" title="Toggle game audio"><span aria-hidden="true">◖))</span><span id="sound-label">Sound off</span></button>
+      </header>
+      <main>
+        <div class="workspace">
+          <section class="lobby" id="lobby" aria-labelledby="game-title">
+            <div class="hero">
+              <p class="eyebrow"><span></span> ARCADE RACING</p>
+              <h1 id="game-title"><span>OʻAHU</span><em>OVERDRIVE</em></h1>
+              <p class="tagline">Thread traffic, chain boosts, and see how far you can push it.</p>
+            </div>
+            <div class="setup">
+              <fieldset class="modes">
+                <legend>Race mode</legend>
+                <div class="segmented">
+                  <button type="button" data-mode="endless" aria-pressed="true"><span aria-hidden="true">∞</span> Endless</button>
+                  <button type="button" data-mode="daily" aria-pressed="false"><span aria-hidden="true">◈</span> Daily challenge</button>
+                </div>
+              </fieldset>
+              <fieldset class="tracks" id="tracks">
+                <legend>Choose a course</legend>
+                <div id="map-buttons"></div>
+              </fieldset>
+              <div class="daily-card" id="daily-card" hidden>
+                <div class="field-label"><span>Daily course</span><span id="daily-day"></span></div>
+                <div id="daily-map"></div>
+                <label class="racer-label" for="racer-name">Leaderboard name</label>
+                <input id="racer-name" maxlength="18" spellcheck="false" autocomplete="off" placeholder="Racer">
+                <p class="daily-note" id="daily-note">90 seconds. Every racer gets the same road.</p>
+              </div>
+              <button class="start primary" id="start"><span>Start race</span><span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+          <section class="viewport" aria-label="Race view">
+            <div id="stage" class="stage" data-theme="kalani">
+              <div class="backlight" aria-hidden="true"></div>
+              <div class="sun" aria-hidden="true"></div>
+              <canvas id="game" aria-label="3D racing course"></canvas>
+              <div class="vignette" aria-hidden="true"></div>
+              <div class="boost-frame" aria-hidden="true"></div>
+              <div class="stage-top">
+                <div class="course-label"><span class="live-dot"></span><span id="course-location">EAST HONOLULU, OʻAHU</span></div>
+                <div class="course-label surface-tag" id="view-mode">COURSE PREVIEW</div>
+              </div>
+              <div class="preview-info" id="preview-info">
+                <span class="preview-mark" aria-hidden="true"></span>
+                <div><span>SELECTED COURSE</span><strong id="preview-course">Kalani Coast</strong></div>
+              </div>
+              <div class="race-hud" id="hud" hidden>
+                <div class="metrics">
+                  <div><span>DISTANCE</span><output id="distance">0 m</output></div>
+                  <div class="clock"><span>TIME LEFT</span><output id="time">0:28</output></div>
+                  <div><span id="pace-label">NEXT GATE</span><output id="pace">420 m</output></div>
+                </div>
+                <div class="driving-feedback" id="feedback" aria-live="off"></div>
+                <div class="dash">
+                  <div class="speed"><output id="speed">0</output><span>KM/H</span></div>
+                  <div class="charge"><span>BOOST</span><progress id="boost" max="100" value="20">20%</progress></div>
+                </div>
+                <button type="button" class="pause touch-only" id="pause" aria-label="Pause race">Ⅱ</button>
+                <div class="touch-controls" id="touch" hidden>
+                  <div><button data-drive="left" aria-label="Steer left">←</button><button data-drive="right" aria-label="Steer right">→</button></div>
+                  <div><button data-drive="drift" aria-label="Drift">Drift</button><button data-drive="boost" aria-label="Boost">Boost</button></div>
+                  <div><button data-drive="brake" aria-label="Brake">Brake</button><button data-drive="gas" aria-label="Accelerate">Gas</button></div>
+                </div>
+              </div>
+              <div class="stage-overlay" id="stage-overlay" hidden>
+                <div id="countdown" class="countdown" aria-live="polite" hidden></div>
+                <div class="glass-card" id="pause-panel" hidden>
+                  <h2>Paused</h2>
+                  <button class="primary" id="resume">Resume race <span>→</span></button>
+                  <button class="secondary" id="quit">Back to menu</button>
+                </div>
+                <div class="glass-card result" id="result" hidden>
+                  <p class="eyebrow" id="result-kicker">RUN COMPLETE</p>
+                  <h2 id="result-distance"></h2>
+                  <p id="result-detail"></p>
+                  <div class="result-actions">
+                    <button class="primary" id="retry">Race again <span>↻</span></button>
+                    <button class="secondary" id="result-board">Leaderboard</button>
+                    <button class="secondary" id="retry-submit" hidden>Retry score submission</button>
+                    <button class="secondary" id="result-menu">Change course</button>
+                  </div>
+                </div>
+                <div class="glass-card" id="webgl-error" hidden>
+                  <h2>3D unavailable</h2>
+                  <p>Turn on hardware acceleration in your browser or try a browser with WebGL 2 support.</p>
+                </div>
+              </div>
+            </div>
+            <div class="instructions">
+              <div class="keyboard-hints">
+                <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span>
+                <span><kbd>Space</kbd> Drift</span>
+                <span><kbd>Shift</kbd> Boost</span>
+                <span><kbd>R</kbd> Restart</span>
+              </div>
+              <p class="touch-hints">Hold the pedals. Tap and hold to steer, drift, or boost.</p>
+              <button class="help" id="help" title="How to play" aria-label="How to play">?</button>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer><span>OʻAHU OVERDRIVE</span><button type="button" id="credits">Map credits</button></footer>
+    </div>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="modal-top">
+        <h2 id="modal-title"></h2>
+        <form method="dialog"><button class="close" aria-label="Close dialog" autofocus>×</button></form>
+      </div>
+      <div id="modal-content"></div>
+    </dialog>
+    <template id="help-content">
+      <p>Use WASD or the arrow keys to drive. Hold Space while steering to drift and build boost. Hold Shift to spend 30 boost points. Run over the green pads for an immediate speed-up.</p>
+      <p><strong>Endless.</strong> Each checkpoint adds 11 seconds. Keep your speed up and see how far you get.</p>
+      <p><strong>Daily Challenge.</strong> You have 90 seconds to cover as much road as possible. Try beating your ghost, then compare your best ranked run with other racers.</p>
+      <p>Press R to restart or Esc to pause. On touchscreens, use the pedals and steering buttons.</p>
+    </template>
+    <template id="credits-content">
+      <p>Kalani Coast is a fictional arcade course inspired by the Kalanianaʻole Highway area around Kalani High School.</p>
+      <ul>
+        <li><a href="https://geodata.hawaii.gov/arcgis/rest/services/SoH_Imagery/Vivid_2022/ImageServer" target="_blank" rel="noreferrer">Hawaiʻi Statewide GIS Program and USDA Vivid satellite orthoimagery</a></li>
+        <li><a href="https://hidot.hawaii.gov/wp-content/uploads/2019/11/Presentation-NV-Community-Informational-Meeting-2019-11-5.pdf#page=3" target="_blank" rel="noreferrer">Hawaiʻi DOT aerial reference of the Kalani High School area</a></li>
+      </ul>
+    </template>
+    <script type="module" src="./main.mjs"></script>
+  </body>
+</html>
